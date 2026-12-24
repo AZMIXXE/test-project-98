@@ -1,0 +1,23 @@
+project_id = "stranger-app"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 100
+
+[auth]
+enabled = true
+enable_signup = true
+enable_anonymous_sign_ins = true
+jwt_expiry = 3600
+
+[realtime]
+enabled = true
+
+[functions.ice-servers]
+verify_jwt = true
+
+[functions.cleanup-sessions]
+verify_jwt = false

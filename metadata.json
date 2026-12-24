@@ -1,0 +1,6 @@
+{
+  "name": "STRANGER",
+  "description": "Private, text-only one-to-one conversations with random strangers. No signup, no public profiles, and no permanent chat history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
