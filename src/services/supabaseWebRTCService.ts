@@ -66,6 +66,7 @@ export class SupabaseWebRTCMatchmakingService implements MatchmakingService {
   private processedSignalIds = new Set<number>();
   private seenMessageIds = new Set<string>();
   private makingOffer = false;
+  private initialOfferSent = false;
 
   private outboundMsgLimiter = new SlidingWindowRateLimiter(
     PROTOCOL_LIMITS.maxMessagesPerWindow,
@@ -181,6 +182,7 @@ export class SupabaseWebRTCMatchmakingService implements MatchmakingService {
     this.processedSignalIds.clear();
     this.seenMessageIds.clear();
     this.makingOffer = false;
+    this.initialOfferSent = false;
     this.outboundMsgLimiter.reset();
     this.inboundMsgLimiter.reset();
     this.typingLimiter.reset();
@@ -404,6 +406,9 @@ export class SupabaseWebRTCMatchmakingService implements MatchmakingService {
             clearTimeout(this.reconnectGraceTimer);
             this.reconnectGraceTimer = null;
           }
+          if (this.status === 'reconnecting' && this.dataChannel?.readyState === 'open') {
+            this.setStatus('connected');
+          }
           break;
         case 'disconnected':
           this.setStatus('reconnecting');
@@ -477,7 +482,8 @@ export class SupabaseWebRTCMatchmakingService implements MatchmakingService {
         // Fetch any signals that arrived right before subscription finished
         await this.drainExistingSignals(client, session.sessionId);
 
-        if (session.role === 'offerer') {
+        if (session.role === 'offerer' && !this.initialOfferSent) {
+          this.initialOfferSent = true;
           await this.createAndSendOffer(session.sessionId);
         }
       });
